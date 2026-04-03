@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MET Writing Section</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',Arial,sans-serif;background:#f0f0f0;min-height:100vh;display:flex;flex-direction:column}
+.topbar{background:#1a2a4a;display:flex;flex-direction:column}
+.topbar-main{display:flex;align-items:center;justify-content:space-between;padding:8px 16px;gap:12px}
+.topbar-left{color:#fff;font-size:14px;line-height:1.6}
+.topbar-left strong{display:block;font-size:15px}
+.topbar-center{display:flex;align-items:center;gap:8px;color:#fff;font-size:15px;font-weight:600;text-align:center}
+.topbar-right{display:flex;align-items:center;gap:14px}
+.progress-wrap{text-align:right}
+.progress-bar-bg{width:160px;height:14px;background:#fff;border-radius:3px;overflow:hidden;margin-bottom:2px}
+.progress-bar-fill{height:100%;background:#5bc0de;border-radius:3px;transition:width .5s}
+.progress-label{font-size:11px;color:#ccc}
+.finish-btn{background:#f0a500;color:#1a2a4a;border:none;padding:10px 20px;font-size:14px;font-weight:800;cursor:pointer;border-radius:3px;white-space:nowrap}
+.finish-btn:hover{background:#d4920a}
+.topbar-sub{background:#009bc0;padding:6px 16px;display:flex;justify-content:space-between}
+.topbar-sub span{color:#fff;font-size:13px;font-weight:700}
+.main-layout{display:flex;flex:1}
+.sidebar{width:75px;background:#e0e0e0;border-right:1px solid #ccc;display:flex;flex-direction:column;align-items:center;padding:8px 0;gap:5px}
+.sidebar-label{font-size:10px;font-weight:700;color:#444;writing-mode:vertical-rl;transform:rotate(180deg);padding:4px 0;letter-spacing:1px}
+.q-btn{width:42px;height:38px;border-radius:3px;border:none;font-size:14px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;position:relative;transition:all .2s;color:#fff}
+.q-btn.idle{background:#6a9abf}
+.q-btn.active{background:#1a5e8a}
+.q-btn.active::after{content:'';position:absolute;right:-11px;top:50%;transform:translateY(-50%);border:9px solid transparent;border-left:11px solid #1a5e8a}
+.q-btn.done{background:#2d7a3a}
+.info-btn{width:42px;height:42px;border-radius:50%;background:#555;color:#fff;border:none;font-size:16px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.info-btn.active{background:#1a5e8a}
+.sidebar-divider{width:60px;height:1px;background:#bbb;margin:4px 0}
+.sidebar-list{font-size:9px;color:#666;text-align:center;padding:2px;writing-mode:vertical-rl;transform:rotate(180deg)}
+.content{flex:1;overflow-y:auto;background:#dde4ea;padding:18px 22px}
+.instr-card{background:#fff;border-radius:3px;padding:26px 30px;max-width:900px;margin:0 auto}
+.instr-card h2{font-size:21px;font-weight:700;color:#222;margin-bottom:16px}
+.instr-card p{font-size:15px;color:#333;line-height:1.75;margin-bottom:10px}
+.audio-bar{background:#2e2e2e;padding:9px 14px;display:flex;align-items:center;gap:10px;border-radius:3px;margin-top:18px}
+.ap-play{width:28px;height:28px;border-radius:50%;background:#555;border:none;color:#fff;cursor:pointer;font-size:13px;display:flex;align-items:center;justify-content:center}
+.ap-play:hover{background:#777}
+.ap-prog{flex:1;height:5px;background:#555;border-radius:3px;overflow:hidden;cursor:pointer}
+.ap-prog-fill{height:100%;background:#5bc0de;border-radius:3px;width:0%;transition:width .3s}
+.ap-time{font-size:12px;color:#bbb;min-width:90px;text-align:center}
+.q-card{background:#f4f6f8;border-radius:3px;overflow:hidden;max-width:900px;margin:0 auto}
+.q-head{background:#e4eaf0;padding:14px 20px;border-bottom:1px solid #ccc}
+.q-title{font-size:20px;font-weight:700;color:#999;margin-bottom:10px}
+.q-inst{font-size:16px;font-weight:700;color:#111}
+.q-body{padding:18px 20px}
+.q-text{font-size:17px;color:#111;line-height:1.65;margin-bottom:18px}
+.answer-area{width:100%;min-height:280px;border:1.5px solid #aaa;border-radius:3px;padding:13px;font-size:16px;font-family:'Segoe UI',Arial,sans-serif;resize:vertical;outline:none;background:#fff;line-height:1.6}
+.answer-area:focus{border-color:#1a5e8a;box-shadow:0 0 0 2px rgba(26,94,138,.15)}
+.essay-area{min-height:380px}
+.wc{text-align:right;font-size:13px;color:#888;margin-top:6px}
+.wc.ok{color:#2d7a3a;font-weight:700}
+.bottom-nav{display:flex;justify-content:space-between;padding:10px 22px;background:#fff;border-top:1px solid #ddd}
+.nav-b{padding:9px 22px;border-radius:3px;border:1.5px solid #1a5e8a;background:#fff;color:#1a5e8a;font-size:14px;font-weight:600;cursor:pointer}
+.nav-b:hover{background:#e8f2fc}
+.nav-b.prime{background:#1a5e8a;color:#fff;border-color:#1a5e8a}
+.nav-b.prime:hover{background:#155078}
+.nav-b:disabled{opacity:.35;cursor:not-allowed}
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:999;display:none;align-items:center;justify-content:center}
+.modal-bg.show{display:flex}
+.modal{background:#fff;border-radius:6px;padding:28px 30px;max-width:400px;width:90%;text-align:center}
+.modal h3{font-size:18px;font-weight:700;color:#1a2a4a;margin-bottom:10px}
+.modal p{font-size:14px;color:#555;margin-bottom:20px;line-height:1.6}
+.modal-btns{display:flex;gap:10px;justify-content:center}
+.mbt{padding:9px 22px;border-radius:4px;border:none;font-size:14px;font-weight:700;cursor:pointer}
+.mbt.cancel{background:#e0e0e0;color:#333}
+.mbt.go{background:#f0a500;color:#1a2a4a}
+.done-wrap{display:flex;align-items:center;justify-content:center;min-height:400px}
+.done-card{background:#fff;border-radius:8px;padding:48px 36px;text-align:center;max-width:480px}
+.done-card h2{font-size:23px;font-weight:800;color:#1a5e8a;margin-bottom:10px}
+.done-card p{font-size:15px;color:#555;margin-bottom:22px;line-height:1.6}
+.dl-btn{display:inline-block;padding:12px 28px;background:#1a5e8a;color:#fff;border:none;border-radius:5px;font-size:15px;font-weight:700;cursor:pointer;margin-bottom:10px}
+.again-link{font-size:13px;color:#999;cursor:pointer;text-decoration:underline}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-main">
+    <div class="topbar-left">
+      <strong id="qLabel">Page: Information 1</strong>
+      <span>Section: Writing</span>
+    </div>
+    <div class="topbar-center">
+      <span style="font-size:24px">🕐</span>
+      <div>
+        <div style="font-size:11px;color:#9ab">Section Time Remaining</div>
+        <div id="mainTimer" style="font-size:18px;font-weight:700">00:45:00</div>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <div class="progress-wrap">
+        <div class="progress-bar-bg"><div class="progress-bar-fill" id="pgFill" style="width:0%"></div></div>
+        <div class="progress-label" id="pgLabel">Progress 0%</div>
+      </div>
+      <button class="finish-btn" onclick="showModal()">Finish Section</button>
+    </div>
+  </div>
+  <div class="topbar-sub">
+    <span>Test: MET Writing Practice</span>
+    <span>Candidate: Student</span>
+  </div>
+</div>
+
+<div class="main-layout">
+  <div class="sidebar">
+    <div class="info-btn active" id="btnInfo" onclick="go('info')">i</div>
+    <div class="sidebar-label">Writing</div>
+    <div class="q-btn idle" id="btn1" onclick="go(1)">1</div>
+    <div class="q-btn idle" id="btn2" onclick="go(2)">2</div>
+    <div class="q-btn idle" id="btn3" onclick="go(3)">3</div>
+    <div class="q-btn idle" id="btn4" onclick="go(4)">4</div>
+    <div class="info-btn" onclick="">i</div>
+    <div class="sidebar-divider"></div>
+    <div class="sidebar-list">List...</div>
+    <div class="sidebar-divider"></div>
+    <div class="sidebar-list">List...</div>
+  </div>
+  <div class="content" id="content"></div>
+</div>
+
+<div class="bottom-nav">
+  <button class="nav-b" id="backBtn" onclick="prev()" disabled>◄ Back</button>
+  <button class="nav-b prime" id="fwdBtn" onclick="next()">Next ►</button>
+</div>
+
+<div class="modal-bg" id="modal">
+  <div class="modal">
+    <h3>Finish Writing Section?</h3>
+    <p>Are you sure? You will not be able to return to your answers after finishing.</p>
+    <div class="modal-btns">
+      <button class="mbt cancel" onclick="closeModal()">Cancel</button>
+      <button class="mbt go" onclick="finish()">Finish Section</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const QS = [
+  {id:'info'},
+  {id:1, label:'Task 1: Question 1', inst:'Write sentences to answer the question.', text:'What is your favorite place to travel to? How often have you been there?', type:'short'},
+  {id:2, label:'Task 1: Question 2', inst:'Write sentences to answer the question.', text:'What do you like about it and why?', type:'short'},
+  {id:3, label:'Task 1: Question 3', inst:'Write sentences to answer the question.', text:'Tell us about the last time you went there.', type:'short'},
+  {id:4, label:'Task 2', inst:'Write an essay with multiple paragraphs to answer the question. Typically, the best responses will have at least 250 words.', text:'According to most doctors, adults need thirty minutes of physical activity at least five days a week to be healthy. However, most adults do not get this recommended amount of exercise. What can be done to help people get the exercise they need? Give examples to support your answer.', type:'essay'}
+]
+
+let cur=0, secs=2700, tInt=null, ans={1:'',2:'',3:'',4:''}, aud=null, audPlaying=false
+
+function fmt(s){return String(Math.floor(s/3600)).padStart(2,'0')+':'+String(Math.floor((s%3600)/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
+function fmtA(s){return String(Math.floor(s/60)).padStart(2,'0')+':'+String(Math.floor(s%60)).padStart(2,'0')}
+
+function startTimer(){
+  clearInterval(tInt)
+  tInt=setInterval(()=>{
+    secs--
+    const el=document.getElementById('mainTimer')
+    el.textContent=fmt(secs)
+    if(secs<=300)el.style.color='#f55'
+    if(secs<=0){clearInterval(tInt);finish()}
+  },1000)
+}
+
+function save(){
+  const ta=document.getElementById('ta')
+  if(ta){const q=QS[cur];if(q.id&&typeof q.id==='number')ans[q.id]=ta.value}
+}
+
+function go(id){
+  save()
+  if(id==='info'){cur=0}else{const i=QS.findIndex(q=>q.id===id);if(i>=0)cur=i}
+  render()
+}
+
+function next(){save();if(cur<QS.length-1){cur++;render()}}
+function prev(){save();if(cur>0){cur--;render()}}
+
+function render(){
+  const q=QS[cur]
+  updateSidebar(q)
+
+  const ql=document.getElementById('qLabel')
+  ql.textContent=q.id==='info'?'Page: Information 1':`Question: ${q.id}`
+
+  const answered=Object.values(ans).filter(v=>v.trim()).length
+  const pct=Math.round(answered/4*100)
+  document.getElementById('pgFill').style.width=pct+'%'
+  document.getElementById('pgLabel').textContent=`Progress ${pct}%`
+
+  const bb=document.getElementById('backBtn'),fb=document.getElementById('fwdBtn')
+  bb.disabled=cur===0
+  if(cur===QS.length-1){fb.textContent='Finish ✓';fb.onclick=showModal}else{fb.textContent='Next ►';fb.onclick=next}
+
+  if(q.id==='info'){renderInfo();return}
+  renderQ(q)
+}
+
+function renderInfo(){
+  document.getElementById('content').innerHTML=`
+  <div class="instr-card">
+    <h2>Writing Section Instructions</h2>
+    <p>This is the writing section of the MET. There are two tasks in the writing section. For Task 1, you will write short answers to three questions. For Task 2, you will write an essay about a topic.</p>
+    <p>You will have 45 minutes to complete the tasks. Please use your time carefully so you can complete the tasks in the time allowed.</p>
+    <p>Write your responses by typing in the spaces provided.</p>
+    <p>When you finish, click the <strong>Next</strong> button at the bottom of the screen.</p>
+    <div class="audio-bar">
+      <button class="ap-play" id="apBtn" onclick="toggleAud()">▶</button>
+      <div class="ap-prog" onclick="seekAud(event)"><div class="ap-prog-fill" id="apFill"></div></div>
+      <div class="ap-time" id="apTime">00:00 of 00:41</div>
+      <span style="color:#bbb;font-size:16px;margin-left:6px">🔊</span>
+    </div>
+  </div>`
+  loadAud('writing-intro.mp3')
+}
+
+function renderQ(q){
+  document.getElementById('content').innerHTML=`
+  <div class="q-card">
+    <div class="q-head">
+      <div class="q-title">${q.label}</div>
+      <div class="q-inst">${q.inst}</div>
+    </div>
+    <div class="q-body">
+      <div class="q-text">${q.text}</div>
+      <textarea class="answer-area ${q.type==='essay'?'essay-area':''}" id="ta" placeholder="Write your answer here...">${ans[q.id]||''}</textarea>
+      ${q.type==='essay'?'<div class="wc" id="wc">Words: 0 / 250 recommended</div>':''}
+    </div>
+  </div>`
+  const ta=document.getElementById('ta')
+  if(ta){
+    if(q.type==='essay'){updateWC();ta.addEventListener('input',()=>{ans[q.id]=ta.value;updateWC()})}
+    else{ta.addEventListener('input',()=>{ans[q.id]=ta.value})}
+  }
+}
+
+function updateWC(){
+  const ta=document.getElementById('ta'),wc=document.getElementById('wc')
+  if(!ta||!wc)return
+  const w=ta.value.trim()===''?0:ta.value.trim().split(/\s+/).length
+  wc.textContent=`Words: ${w} / 250 recommended`
+  wc.className='wc'+(w>=250?' ok':'')
+}
+
+function updateSidebar(q){
+  document.getElementById('btnInfo').className='info-btn'+(q.id==='info'?' active':'')
+  ;[1,2,3,4].forEach(i=>{
+    const b=document.getElementById('btn'+i)
+    if(!b)return
+    if(q.id===i)b.className='q-btn active'
+    else if(ans[i]&&ans[i].trim())b.className='q-btn done'
+    else b.className='q-btn idle'
+  })
+}
+
+function loadAud(src){
+  if(aud){aud.pause();aud=null}
+  aud=new Audio(src)
+  aud.addEventListener('timeupdate',()=>{
+    if(!aud)return
+    const pct=aud.duration?(aud.currentTime/aud.duration*100):0
+    const f=document.getElementById('apFill');if(f)f.style.width=pct+'%'
+    const t=document.getElementById('apTime');if(t)t.textContent=fmtA(aud.currentTime)+' of '+fmtA(aud.duration||0)
+  })
+  aud.addEventListener('ended',()=>{audPlaying=false;const b=document.getElementById('apBtn');if(b)b.textContent='▶'})
+}
+
+function toggleAud(){
+  if(!aud)return
+  if(audPlaying){aud.pause();audPlaying=false;document.getElementById('apBtn').textContent='▶'}
+  else{aud.play();audPlaying=true;document.getElementById('apBtn').textContent='⏸'}
+}
+
+function seekAud(e){
+  if(!aud||!aud.duration)return
+  const r=e.currentTarget.getBoundingClientRect()
+  aud.currentTime=((e.clientX-r.left)/r.width)*aud.duration
+}
+
+function showModal(){document.getElementById('modal').classList.add('show')}
+function closeModal(){document.getElementById('modal').classList.remove('show')}
+
+function finish(){
+  closeModal();save();clearInterval(tInt)
+  if(aud)aud.pause()
+  const endAud=new Audio('writing-end.mp3')
+  endAud.play().catch(()=>{})
+  document.getElementById('content').innerHTML=`
+  <div class="done-wrap"><div class="done-card">
+    <div style="font-size:52px;margin-bottom:14px">✅</div>
+    <h2>Writing Section Complete!</h2>
+    <p>Your answers have been recorded. Download them below to send to your teacher.</p>
+    <button class="dl-btn" onclick="download()">⬇ Download My Answers</button><br>
+    <span class="again-link" onclick="location.reload()">Practice Again</span>
+  </div></div>`
+  document.getElementById('backBtn').style.display='none'
+  document.getElementById('fwdBtn').style.display='none'
+}
+
+function download(){
+  const w=(ans[4]||'').trim().split(/\s+/).filter(Boolean).length
+  const txt=[
+    'MET WRITING PRACTICE — MY ANSWERS',
+    '=====================================\n',
+    'TASK 1 — Short Answers\n',
+    'Q1: What is your favorite place to travel to? How often have you been there?',
+    ans[1]||'(no answer)','\n',
+    'Q2: What do you like about it and why?',
+    ans[2]||'(no answer)','\n',
+    'Q3: Tell us about the last time you went there.',
+    ans[3]||'(no answer)','\n',
+    '=====================================\n',
+    'TASK 2 — Essay\n',
+    'Prompt: According to most doctors, adults need thirty minutes of physical activity at least five days a week to be healthy. However, most adults do not get this recommended amount of exercise. What can be done to help people get the exercise they need? Give examples to support your answer.\n',
+    ans[4]||'(no answer)',
+    `\nWord count: ${w} words`
+  ].join('\n')
+  const a=document.createElement('a')
+  a.href=URL.createObjectURL(new Blob([txt],{type:'text/plain'}))
+  a.download='my-writing-answers.txt'
+  a.click()
+}
+
+startTimer()
+render()
+</script>
+</body>
+</html>
